@@ -1,38 +1,80 @@
 import SwiftUI
 
 struct ContentView: View {
-    @State private var generatedName = "AmberKestrel"
-
-    private let names = [
-        "AmberKestrel", "VelvetOrbit", "CobaltFern",
-        "SilverComet", "QuietHarbor", "PixelMeadow"
-    ]
+    @State private var report = DiagnosticReport.collect()
+    @State private var showingShareSheet = false
 
     var body: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "swift")
-                .font(.system(size: 54))
-                .foregroundStyle(.orange)
+        NavigationStack {
+            List {
+                Section("Device") {
+                    valueRow("Model identifier", report.deviceModelIdentifier)
+                    valueRow("Device type", report.deviceType)
+                    valueRow("iOS version", report.systemVersion)
+                    valueRow("App build", report.appBuildMetadata)
+                }
 
-            Text("SwiftTestLab")
-                .font(.largeTitle.bold())
+                Section("Framework check") {
+                    HStack {
+                        Text("IOSurface framework path")
+                        Spacer()
+                        Label(
+                            report.iosurfaceFrameworkPathPresent ? "Present" : "Not found",
+                            systemImage: report.iosurfaceFrameworkPathPresent ? "checkmark.circle.fill" : "xmark.circle"
+                        )
+                        .foregroundStyle(report.iosurfaceFrameworkPathPresent ? .green : .secondary)
+                    }
+                    Text("This checks only whether the framework path exists. It does not test exploitability or kernel access.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
 
-            Text("Generated codename")
-                .foregroundStyle(.secondary)
+                Section("Report") {
+                    Text("Generated: \(report.generatedAt)")
+                        .font(.footnote.monospaced())
+                    Button {
+                        showingShareSheet = true
+                    } label: {
+                        Label("Export diagnostic report", systemImage: "square.and.arrow.up")
+                    }
+                    Button {
+                        report = DiagnosticReport.collect()
+                    } label: {
+                        Label("Run checks again", systemImage: "arrow.clockwise")
+                    }
+                }
 
-            Text(generatedName)
-                .font(.title2.monospaced())
-                .accessibilityIdentifier("generated-codename")
-
-            Button("Generate another") {
-                generatedName = names.randomElement() ?? "Northstar"
+                Section("Scope and limitations") {
+                    Text(report.scope)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
-            .buttonStyle(.borderedProminent)
+            .navigationTitle("iOS Diagnostics")
+            .sheet(isPresented: $showingShareSheet) {
+                ShareSheet(items: [report.formattedText])
+            }
         }
-        .padding()
+    }
+
+    private func valueRow(_ title: String, _ value: String) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Text(value)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.trailing)
+                .textSelection(.enabled)
+        }
     }
 }
 
-#Preview {
-    ContentView()
+private struct ShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
