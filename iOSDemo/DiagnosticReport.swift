@@ -35,7 +35,9 @@ struct DiagnosticReport: Codable {
         }
         return """
         iOS Diagnostics Report
-        (json)
+        ======================
+
+        \(json)
         """
     }
 
