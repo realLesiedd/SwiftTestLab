@@ -10,6 +10,7 @@ struct ContentView: View {
             LogAnalyzerView().tabItem { Label("Log Lab", systemImage: "doc.text.magnifyingglass") }
             CertificateLabView().tabItem { Label("TLS Lab", systemImage: "lock.shield") }
             SimulatorView().tabItem { Label("Simulator", systemImage: "point.3.connected.trianglepath.dotted") }
+            ShareTestView().tabItem { Label("Share Test", systemImage: "square.and.arrow.up") }
         }
         .tint(.cyan)
         .preferredColorScheme(.dark)
@@ -244,5 +245,52 @@ struct SimulatorView: View {
         else if identity == "Malformed identity" { outcome = "Rejected: identity data is malformed." }
         else if identity == "Known contact" { outcome = "Eligible for a simulated consent prompt. No automatic acceptance is performed." }
         else { outcome = "Unknown peer: explicit user consent would be required in this model." }
+    }
+}
+
+
+struct ShareTestView: View {
+    private let testPayload = """
+    AirDrop Research — native iOS share-sheet test
+    Test ID: AIRDROP-LOCAL-SHARE-001
+    Purpose: Verify that the app can hand harmless text to the iOS share sheet.
+    This is synthetic test content, not an AirDrop protocol message.
+    """
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 18) {
+                Image(systemName: "square.and.arrow.up.circle")
+                    .font(.system(size: 46)).foregroundStyle(.cyan)
+                Text("Native iOS Sharing Test").font(.title2.bold())
+                Text("This opens Apple's standard share sheet. If AirDrop is available, you can choose a nearby receiving device. The app does not implement or imitate the AirDrop protocol.")
+                    .foregroundStyle(.secondary)
+                ShareLink(
+                    item: testPayload,
+                    subject: Text("AirDrop Research share test"),
+                    preview: SharePreview("AirDrop Research test", image: Image(systemName: "antenna.radiowaves.left.and.right"))
+                ) {
+                    Label("Open iOS share sheet", systemImage: "airdrop")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity).padding()
+                }
+                .buttonStyle(.borderedProminent)
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Test payload").font(.headline)
+                    Text(testPayload)
+                        .font(.footnote.monospaced())
+                        .textSelection(.enabled)
+                        .padding()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
+                }
+                Label("To receive an AirDrop, iOS needs a separate eligible receiving device. An iPhone cannot AirDrop a file to itself.", systemImage: "info.circle")
+                    .font(.footnote).foregroundStyle(.secondary)
+                Spacer()
+            }
+            .padding()
+            .navigationTitle("Share Test")
+        }
     }
 }
