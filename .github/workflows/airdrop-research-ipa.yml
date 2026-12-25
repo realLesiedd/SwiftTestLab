@@ -1,0 +1,40 @@
+name: AirDrop Research unsigned IPA
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'AirDropResearchIOS/**'
+      - '.github/workflows/airdrop-research-ipa.yml'
+    branches: [ main ]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: AirDropResearchIOS
+        run: xcodegen generate
+      - name: Build unsigned iOS app
+        working-directory: AirDropResearchIOS
+        run: |
+          xcodebuild -project AirDropResearch.xcodeproj \
+            -scheme AirDropResearch \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build
+      - name: Package IPA
+        working-directory: AirDropResearchIOS
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/AirDropResearch.app Payload/
+          /usr/bin/zip -qry AirDropResearch-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AirDropResearch-unsigned-ipa
+          path: AirDropResearchIOS/AirDropResearch-unsigned.ipa
+          retention-days: 14
