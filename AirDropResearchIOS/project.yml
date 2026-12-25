@@ -1,0 +1,20 @@
+name: AirDropResearch
+options:
+  bundleIdPrefix: org.researchlab
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  AirDropResearch:
+    type: application
+    platform: iOS
+    sources:
+      - path: .
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.researchlab.AirDropResearch
+        PRODUCT_NAME: AirDropResearch
+        SWIFT_VERSION: 5.0
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_KEY_CFBundleDisplayName: AirDrop Research
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
